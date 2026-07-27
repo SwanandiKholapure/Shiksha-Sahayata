@@ -1,0 +1,6 @@
+{
+  "name": "Shiksha Sahayata - Child Education Support System",
+  "description": "A premium child education support system that connects financially underprivileged students with sponsors willing to support their education.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,44 @@
+CREATE DATABASE IF NOT EXISTS shiksha_sahayata;
+USE shiksha_sahayata;
+
+CREATE TABLE IF NOT EXISTS students (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  full_name VARCHAR(255) NOT NULL,
+  age INT NOT NULL,
+  gender VARCHAR(20) NOT NULL,
+  class_name VARCHAR(50) NOT NULL,
+  school_name VARCHAR(255) NOT NULL,
+  phone VARCHAR(20) NOT NULL UNIQUE,
+  email VARCHAR(255) NOT NULL UNIQUE,
+  address TEXT NOT NULL,
+  city VARCHAR(100) NOT NULL,
+  status VARCHAR(50) NOT NULL,
+  created_date DATETIME NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sponsors (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  full_name VARCHAR(255) NOT NULL,
+  profession VARCHAR(255) NOT NULL,
+  phone VARCHAR(20) NOT NULL UNIQUE,
+  email VARCHAR(255) NOT NULL UNIQUE,
+  city VARCHAR(100) NOT NULL,
+  student_id INT NULL,
+  created_date DATETIME NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sponsorship_requests (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  student_id INT NOT NULL,
+  sponsor_id INT NOT NULL,
+  request_date DATETIME NOT NULL,
+  status VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS contact_messages (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  email VARCHAR(255) NOT NULL,
+  message TEXT NOT NULL,
+  created_date DATETIME NOT NULL
+);
