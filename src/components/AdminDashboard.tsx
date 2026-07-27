@@ -1,5 +1,6 @@
 import { useState, useEffect, type FormEvent } from "react";
 import { Users, UserCheck, Shield, RefreshCw, AlertCircle, Check, X, Trash2, MailOpen, FileText, CheckCircle2 } from "lucide-react";
+import { apiFetch } from "../lib/api";
 
 interface AdminDashboardProps {
   onLogout: () => void;
@@ -16,8 +17,7 @@ export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
   const fetchAnalytics = async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/admin/analytics");
-      const data = await res.json();
+      const { data } = await apiFetch<any>("/api/admin/analytics");
       setAnalytics(data);
     } catch (err) {
       console.error("Failed to fetch admin analytics", err);
@@ -32,8 +32,7 @@ export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
 
   const handleApproveStudent = async (id: number) => {
     try {
-      const res = await fetch(`/api/admin/students/${id}/approve`, { method: "POST" });
-      const data = await res.json();
+      const { data } = await apiFetch<{ message: string }>(`/api/admin/students/${id}/approve`, { method: "POST" });
       setSuccessMsg(data.message);
       fetchAnalytics();
     } catch (err: any) {
@@ -43,8 +42,7 @@ export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
 
   const handleRejectStudent = async (id: number) => {
     try {
-      const res = await fetch(`/api/admin/students/${id}/reject`, { method: "POST" });
-      const data = await res.json();
+      const { data } = await apiFetch<{ message: string }>(`/api/admin/students/${id}/reject`, { method: "POST" });
       setSuccessMsg(data.message);
       fetchAnalytics();
     } catch (err: any) {
@@ -55,8 +53,7 @@ export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
   const handleDeleteStudent = async (id: number) => {
     if (!window.confirm("Are you sure you want to delete this student registration? This will cancel any connected sponsorship requests.")) return;
     try {
-      const res = await fetch(`/api/admin/students/${id}`, { method: "DELETE" });
-      const data = await res.json();
+      const { data } = await apiFetch<{ message: string }>(`/api/admin/students/${id}`, { method: "DELETE" });
       setSuccessMsg(data.message);
       fetchAnalytics();
     } catch (err: any) {
@@ -67,8 +64,7 @@ export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
   const handleDeleteSponsor = async (id: number) => {
     if (!window.confirm("Are you sure you want to delete this sponsor? Their sponsored child will become available for sponsorship again.")) return;
     try {
-      const res = await fetch(`/api/admin/sponsors/${id}`, { method: "DELETE" });
-      const data = await res.json();
+      const { data } = await apiFetch<{ message: string }>(`/api/admin/sponsors/${id}`, { method: "DELETE" });
       setSuccessMsg(data.message);
       fetchAnalytics();
     } catch (err: any) {
@@ -78,8 +74,7 @@ export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
 
   const handleApproveRequest = async (id: number) => {
     try {
-      const res = await fetch(`/api/admin/requests/${id}/approve`, { method: "POST" });
-      const data = await res.json();
+      const { data } = await apiFetch<{ message: string }>(`/api/admin/requests/${id}/approve`, { method: "POST" });
       setSuccessMsg(data.message);
       fetchAnalytics();
     } catch (err: any) {
@@ -96,12 +91,11 @@ export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
     }
 
     try {
-      const res = await fetch("/api/admin/assign-sponsor", {
+      const { response: res, data } = await apiFetch<{ message: string }>("/api/admin/assign-sponsor", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ studentId: Number(selectedStudentId), sponsorId: Number(selectedSponsorId) }),
       });
-      const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Failed to assign sponsor");
 
       setSuccessMsg(data.message);
@@ -115,8 +109,7 @@ export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
 
   const handleRejectRequest = async (id: number) => {
     try {
-      const res = await fetch(`/api/admin/requests/${id}/reject`, { method: "POST" });
-      const data = await res.json();
+      const { data } = await apiFetch<{ message: string }>(`/api/admin/requests/${id}/reject`, { method: "POST" });
       setSuccessMsg(data.message);
       fetchAnalytics();
     } catch (err: any) {

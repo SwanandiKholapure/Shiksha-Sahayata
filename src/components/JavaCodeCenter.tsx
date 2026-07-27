@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Folder, File, Code, Copy, Check, Download, RefreshCw, Layers, Sparkles } from "lucide-react";
 import { JavaFile } from "../types";
+import { apiFetch } from "../lib/api";
 
 export default function JavaCodeCenter() {
   const [files, setFiles] = useState<JavaFile[]>([]);
@@ -12,8 +13,7 @@ export default function JavaCodeCenter() {
     const fetchJavaCode = async () => {
       setLoading(true);
       try {
-        const res = await fetch("/api/java-code");
-        const data = await res.json();
+        const { data } = await apiFetch<JavaFile[]>("/api/java-code");
         setFiles(data);
         if (data.length > 0) {
           setSelectedFile(data[0]); // default select pom.xml

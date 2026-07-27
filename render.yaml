@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: shiksha-sahayata-api
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build:backend
+    startCommand: npm run start:backend
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: API_ONLY
+        value: "true"
+      - key: FRONTEND_URL
+        sync: false

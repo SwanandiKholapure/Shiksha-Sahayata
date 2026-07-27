@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { User, Search, Filter, RefreshCw, Heart, CheckCircle, Globe, CheckCircle2, Clock, Eye } from "lucide-react";
+import { apiFetch } from "../lib/api";
 
 interface SponsorDashboardProps {
   sponsorId: number;
@@ -35,8 +36,7 @@ export default function SponsorDashboard({ sponsorId, onLogout }: SponsorDashboa
     setLoading(true);
     try {
       // Fetch sponsor profile details from admin dashboard list
-      const resAnalytics = await fetch("/api/admin/analytics");
-      const analytics = await resAnalytics.json();
+      const { data: analytics } = await apiFetch<any>("/api/admin/analytics");
       
       const currentSponsor = analytics.sponsorsList.find((s: any) => s.id === sponsorId);
       if (currentSponsor) {
@@ -51,8 +51,7 @@ export default function SponsorDashboard({ sponsorId, onLogout }: SponsorDashboa
 
       setStudents(analytics.studentsList || []);
 
-      const resRequests = await fetch(`/api/sponsor/${sponsorId}/requests`);
-      const requestsData = await resRequests.json();
+      const { data: requestsData } = await apiFetch<any[]>(`/api/sponsor/${sponsorId}/requests`);
       setRequests(requestsData);
     } catch (err) {
       console.error("Failed to load sponsor dashboard.", err);
@@ -71,13 +70,12 @@ export default function SponsorDashboard({ sponsorId, onLogout }: SponsorDashboa
     setErrorMsg(null);
 
     try {
-      const res = await fetch(`/api/sponsor/${sponsorId}/profile`, {
+      const { response: res, data } = await apiFetch<{ message?: string; sponsor: unknown }>(`/api/sponsor/${sponsorId}/profile`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(profileForm),
       });
 
-      const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Failed to update profile.");
 
       setSuccessMsg("Profile updated successfully!");
@@ -93,13 +91,12 @@ export default function SponsorDashboard({ sponsorId, onLogout }: SponsorDashboa
     setErrorMsg(null);
 
     try {
-      const res = await fetch(`/api/sponsor/${sponsorId}/sponsor-student`, {
+      const { response: res, data } = await apiFetch<{ message?: string }>(`/api/sponsor/${sponsorId}/sponsor-student`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ studentId }),
       });
 
-      const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Failed to initiate sponsorship.");
 
       setSuccessMsg("Sponsorship request logged successfully! Awaiting Admin approval.");

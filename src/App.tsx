@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { GraduationCap, Heart, Mail, Phone, Lock, User, CheckCircle2, AlertCircle, X, Loader2, ShieldCheck } from "lucide-react";
+import { apiFetch } from "./lib/api";
 
 // Sub components
 import Navbar from "./components/Navbar";
@@ -108,24 +109,22 @@ export default function App() {
           }
           
           const payload = { fullName, age, gender, className, schoolName, phone, email, password, address, city };
-          const response = await fetch("/api/auth/student/register", {
+          const { response, data } = await apiFetch<{ message?: string }>("/api/auth/student/register", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload),
           });
 
-          const data = await response.json();
           if (!response.ok) throw new Error(data.message || "Registration failed.");
 
           setModalSuccess("Registration successful! Initiating login session...");
           // Auto login after 1.5s
           setTimeout(async () => {
-            const loginRes = await fetch("/api/auth/student/login", {
+            const { response: loginRes, data: loginData } = await apiFetch<{ user: unknown }>("/api/auth/student/login", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ email, password }),
             });
-            const loginData = await loginRes.json();
             if (loginRes.ok) {
               setCurrentUser(loginData.user);
               setCurrentRole("STUDENT");
@@ -146,23 +145,21 @@ export default function App() {
           }
 
           const payload = { fullName, profession, phone, email, password, city };
-          const response = await fetch("/api/auth/sponsor/register", {
+          const { response, data } = await apiFetch<{ message?: string }>("/api/auth/sponsor/register", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload),
           });
 
-          const data = await response.json();
           if (!response.ok) throw new Error(data.message || "Registration failed.");
 
           setModalSuccess("Sponsor account created! Initiating session...");
           setTimeout(async () => {
-            const loginRes = await fetch("/api/auth/sponsor/login", {
+            const { response: loginRes, data: loginData } = await apiFetch<{ user: unknown }>("/api/auth/sponsor/login", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ email, password }),
             });
-            const loginData = await loginRes.json();
             if (loginRes.ok) {
               setCurrentUser(loginData.user);
               setCurrentRole("SPONSOR");
@@ -187,13 +184,12 @@ export default function App() {
           bodyPayload = { username, password };
         }
 
-        const response = await fetch(endpoint, {
+        const { response, data } = await apiFetch<{ message?: string; user: unknown; role: string }>(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(bodyPayload),
         });
 
-        const data = await response.json();
         if (!response.ok) throw new Error(data.message || "Authentication failed.");
 
         setCurrentUser(data.user);

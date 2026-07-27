@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { User, Key, RefreshCw, Send, CheckCircle2, Clock, AlertTriangle, ShieldCheck } from "lucide-react";
+import { apiFetch } from "../lib/api";
 
 interface StudentDashboardProps {
   studentId: number;
@@ -35,8 +36,7 @@ export default function StudentDashboard({ studentId, onLogout }: StudentDashboa
     setLoading(true);
     try {
       // Find the specific student from the sponsor list API
-      const resStudents = await fetch("/api/sponsor/students");
-      const students = await resStudents.json();
+      const { data: students } = await apiFetch<any[]>("/api/sponsor/students");
       const currentStudent = students.find((s: any) => s.id === studentId);
       
       if (currentStudent) {
@@ -52,8 +52,7 @@ export default function StudentDashboard({ studentId, onLogout }: StudentDashboa
         });
       }
 
-      const resRequests = await fetch(`/api/student/${studentId}/requests`);
-      const requestsData = await resRequests.json();
+      const { data: requestsData } = await apiFetch<any[]>(`/api/student/${studentId}/requests`);
       setRequests(requestsData);
     } catch (err) {
       console.error("Failed to load student dashboard data.", err);
@@ -72,13 +71,12 @@ export default function StudentDashboard({ studentId, onLogout }: StudentDashboa
     setErrorMsg(null);
 
     try {
-      const res = await fetch(`/api/student/${studentId}/profile`, {
+      const { response: res, data } = await apiFetch<{ message?: string; student: unknown }>(`/api/student/${studentId}/profile`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(profileForm),
       });
 
-      const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Update failed.");
 
       setSuccessMsg("Profile updated successfully!");
@@ -100,7 +98,7 @@ export default function StudentDashboard({ studentId, onLogout }: StudentDashboa
     }
 
     try {
-      const res = await fetch(`/api/student/${studentId}/change-password`, {
+      const { response: res, data } = await apiFetch<{ message?: string }>(`/api/student/${studentId}/change-password`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -109,7 +107,6 @@ export default function StudentDashboard({ studentId, onLogout }: StudentDashboa
         }),
       });
 
-      const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Password update failed.");
 
       setSuccessMsg("Password changed successfully!");
@@ -123,12 +120,11 @@ export default function StudentDashboard({ studentId, onLogout }: StudentDashboa
     setSuccessMsg(null);
     setErrorMsg(null);
     try {
-      const res = await fetch(`/api/student/${studentId}/request-sponsorship`, {
+      const { response: res, data } = await apiFetch<{ message?: string; student: unknown }>(`/api/student/${studentId}/request-sponsorship`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
       });
 
-      const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Failed to make request.");
 
       setSuccessMsg("Sponsorship request initiated successfully!");

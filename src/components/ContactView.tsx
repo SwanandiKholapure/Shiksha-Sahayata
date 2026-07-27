@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Mail, Phone, MapPin, Send, CheckCircle, MessageSquare } from "lucide-react";
+import { apiFetch } from "../lib/api";
 
 export default function ContactView() {
   const [formData, setFormData] = useState({
@@ -31,13 +32,12 @@ export default function ContactView() {
     setSuccessMessage(null);
 
     try {
-      const response = await fetch("/api/contact", {
+      const { response, data } = await apiFetch<{ message: string }>("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
 
-      const data = await response.json();
       if (!response.ok) {
         throw new Error(data.message || "Failed to send message.");
       }

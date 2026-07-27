@@ -2,15 +2,40 @@ import express from "express";
 import path from "path";
 import dotenv from "dotenv";
 import mysql, { type Pool, type ResultSetHeader, type RowDataPacket } from "mysql2/promise";
-import { createServer as createViteServer } from "vite";
 import { Student, Sponsor, SponsorshipRequest, ContactMessage, StudentStatus, RequestStatus } from "./src/types";
 
 dotenv.config();
 
 const app = express();
-app.use(express.json());
+const PORT = Number(process.env.PORT) || 3000;
+const isApiOnly = process.env.API_ONLY === "true";
+const allowedOrigins = (process.env.FRONTEND_URL ?? "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
-const PORT = 3000;
+app.use((req, res, next) => {
+  const requestOrigin = req.headers.origin;
+
+  if (requestOrigin && allowedOrigins.includes(requestOrigin)) {
+    res.setHeader("Access-Control-Allow-Origin", requestOrigin);
+    res.setHeader("Vary", "Origin");
+  } else if (!isApiOnly && process.env.NODE_ENV !== "production") {
+    res.setHeader("Access-Control-Allow-Origin", "*");
+  }
+
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+
+  if (req.method === "OPTIONS") {
+    res.sendStatus(204);
+    return;
+  }
+
+  next();
+});
+
+app.use(express.json());
 let dbPool: Pool | null = null;
 
 function toDbDateTime(value?: string | Date): string {
@@ -1111,7 +1136,12 @@ app.get("/api/java-code", (req, res) => {
 async function startServer() {
   await initDatabase();
 
-  if (process.env.NODE_ENV !== "production") {
+  if (isApiOnly) {
+    app.use((req, res) => {
+      res.status(404).json({ message: "API route not found" });
+    });
+  } else if (process.env.NODE_ENV !== "production") {
+    const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: "spa",
@@ -1126,7 +1156,8 @@ async function startServer() {
   }
 
   app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Server running at http://localhost:${PORT}`);
+    const mode = isApiOnly ? "API only" : process.env.NODE_ENV === "production" ? "full stack" : "development";
+    console.log(`Server running at http://localhost:${PORT} (${mode})`);
   });
 }
 
